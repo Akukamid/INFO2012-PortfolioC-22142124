@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 
 const app = express()
 const prisma = new PrismaClient()
-const JWT_SECRET = (await import('node:crypto')).randomBytes(32)
+const JWT_SECRET = process.env.JWT_SECRET || (await import('node:crypto')).randomBytes(32)
 
 app.use(cors())
 app.use(express.json())
@@ -28,23 +28,26 @@ function authenticate(req, res, next) {
 
 // ── Auth routes ───────────────────────────────────────────────────────────────
 
-// Stub: checks against seeded credentials so the error path works
-// TODO Task 1: replace this with real bcrypt + JWT logic
-const STUB_USERS = [
-  { id: 1, name: 'Alice', email: 'alice@example.com', password: 'password123' },
-  { id: 2, name: 'Bob',   email: 'bob@example.com',   password: 'password123' },
-]
-
-app.post('/api/auth/login', async (req, res) => {
-  const { email, password } = req.body
-  const user = STUB_USERS.find(u => u.email === email && u.password === password)
-  if (!user) {
-    return res.status(401).json({ error: 'Invalid email or password' })
+function sessionFor(user) {
+  return {
+    token: jwt.sign({ id: user.id }, JWT_SECRET, { expiresIn: '2h' }),
+    user: { id: user.id, name: user.name, email: user.email }
   }
-  res.json({
-    token: 'stub-token',
-    user: { id: user.id, name: user.name, email: user.email },
-  })
+}
+
+app.post('/api/auth/login', async (req, res, next) => {
+  const { email, password } = req.body ?? {}
+  try {
+    const user = typeof email === 'string'
+      ? await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } })
+      : null
+    if (!user || typeof password !== 'string' || !await bcrypt.compare(password, user.passwordHash)) {
+      return res.status(401).json({ error: 'Invalid email or password' })
+    }
+    res.json(sessionFor(user))
+  } catch (error) {
+    next(error)
+  }
 })
 
 // Stub: creates no user but returns the expected shape
