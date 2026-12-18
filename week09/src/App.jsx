@@ -14,6 +14,20 @@ export default function App() {
   return (
     <div className="app">
       <h1>React Native Reflection</h1>
+      <nav aria-label="Reflection questions">
+        {questions.map((_, index) => {
+          const number = index + 1
+          return (
+            <button
+              type="button"
+              key={number}
+              onClick={() => setActiveQuestion(number)}
+            >
+              Q{number}
+            </button>
+          )
+        })}
+      </nav>
       <ActiveQuestion />
     </div>
   )
