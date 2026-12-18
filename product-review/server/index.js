@@ -50,14 +50,24 @@ app.post('/api/auth/login', async (req, res, next) => {
   }
 })
 
-// Stub: creates no user but returns the expected shape
-// TODO Task 2: replace this with real bcrypt + Prisma logic
-app.post('/api/auth/register', async (req, res) => {
-  const { name, email } = req.body
-  res.json({
-    token: 'stub-token',
-    user: { id: 1, name, email },
-  })
+app.post('/api/auth/register', async (req, res, next) => {
+  const { name, email, password } = req.body ?? {}
+  if (![name, email, password].every(value => typeof value === 'string' && value.trim())) {
+    return res.status(400).json({ error: 'Enter a name, email and password' })
+  }
+  if (Buffer.byteLength(password) > 72) {
+    return res.status(400).json({ error: 'Password is too long' })
+  }
+  try {
+    const passwordHash = await bcrypt.hash(password, 10)
+    const user = await prisma.user.create({
+      data: { name: name.trim(), email: email.trim().toLowerCase(), passwordHash }
+    })
+    res.status(201).json(sessionFor(user))
+  } catch (error) {
+    if (error.code === 'P2002') return res.status(409).json({ error: 'Email already registered' })
+    next(error)
+  }
 })
 
 // ── Review routes ─────────────────────────────────────────────────────────────
