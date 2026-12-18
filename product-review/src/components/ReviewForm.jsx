@@ -11,15 +11,19 @@ export default function ReviewForm({ onSubmit }) {
     event.preventDefault()
     setError('')
     const review = { productTitle, reviewText, rating: Number(rating) }
+    const token = sessionStorage.getItem('authToken')
     setSending(true)
     try {
       const response = await fetch('http://localhost:3001/api/reviews', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { Authorization: `Bearer ${token}` })
+        },
         body: JSON.stringify(review)
       })
       if (!response.ok) throw new Error('Request failed')
-      onSubmit({ id: Date.now(), ...review })
+      onSubmit(await response.json())
       setProductTitle('')
       setReviewText('')
       setRating('3')
