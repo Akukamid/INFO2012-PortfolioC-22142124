@@ -78,10 +78,20 @@ app.get('/api/reviews', async (req, res) => {
   res.json(reviews)
 })
 
-// Stub: returns success without saving anything
-// TODO Task 3: replace this with prisma.review.create
-app.post('/api/reviews', async (req, res) => {
-  res.json({ success: true })
+app.post('/api/reviews', authenticate, async (req, res, next) => {
+  const { productTitle, reviewText, rating } = req.body ?? {}
+  if (typeof productTitle !== 'string' || !productTitle.trim() || typeof reviewText !== 'string'
+      || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return res.status(400).json({ error: 'Enter a product title, review and rating from 1 to 5' })
+  }
+  try {
+    const review = await prisma.review.create({
+      data: { productTitle: productTitle.trim(), reviewText, rating, userId: req.user.id }
+    })
+    res.status(201).json(review)
+  } catch (error) {
+    next(error)
+  }
 })
 
 // GET /api/reviews/:id — returns a single review by ID
