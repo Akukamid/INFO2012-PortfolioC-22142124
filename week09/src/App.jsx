@@ -14,6 +14,9 @@ export default function App() {
   return (
     <div className="app">
       <h1>React Native Reflection</h1>
+      <p className="progress" aria-live="polite">
+        Question {activeQuestion} of {questions.length}
+      </p>
       <nav aria-label="Reflection questions">
         {questions.map((_, index) => {
           const number = index + 1
