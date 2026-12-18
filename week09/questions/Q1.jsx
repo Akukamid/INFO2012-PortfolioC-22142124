@@ -20,7 +20,16 @@ export default function Q1() {
 
       <div className="answer">
         <h3>Your Answer</h3>
-        <p className="todo">TODO: Replace this text with your answer.</p>
+        <p>
+          I would use a <code>View</code> as the container, <code>TextInput</code> for the
+          email and password fields, and a <code>Button</code> for login. Each input would
+          have a value in state and an <code>onChangeText</code> handler, like the controlled
+          inputs in my web login form. The button would call a function through
+          <code>onPress</code>. That function would prevent an empty submission, send the
+          email and password with <code>fetch</code>, and then either show the error or pass
+          the returned user to the next screen. React Native does not have a form
+          <code>onSubmit</code> event, so the button press is the submit action.
+        </p>
       </div>
     </div>
   )
