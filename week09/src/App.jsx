@@ -21,6 +21,7 @@ export default function App() {
             <button
               type="button"
               key={number}
+              className={number === activeQuestion ? 'active' : ''}
               onClick={() => setActiveQuestion(number)}
             >
               Q{number}
