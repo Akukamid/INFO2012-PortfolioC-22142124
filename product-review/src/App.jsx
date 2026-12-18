@@ -9,6 +9,7 @@ export default function App() {
   const [authView, setAuthView] = useState('login')
 
   function logout() {
+    sessionStorage.removeItem('authToken')
     setUser(null)
     setAuthView('login')
   }

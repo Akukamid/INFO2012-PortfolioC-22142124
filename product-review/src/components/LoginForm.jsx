@@ -19,7 +19,7 @@ export default function LoginForm({ onLogin, onSwitch }) {
         setError(data.error || 'Login failed. Please try again.')
         return
       }
-      console.log('Token:', data.token)
+      sessionStorage.setItem('authToken', data.token)
       onLogin(data.user)
     } catch {
       setError('Could not reach the login server.')

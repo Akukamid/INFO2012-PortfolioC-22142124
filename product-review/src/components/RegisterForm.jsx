@@ -25,6 +25,7 @@ export default function RegisterForm({ onLogin, onSwitch }) {
         setError(data.error || 'Registration failed. Please try again.')
         return
       }
+      sessionStorage.setItem('authToken', data.token)
       onLogin(data.user)
     } catch {
       setError('Could not reach the registration server.')
