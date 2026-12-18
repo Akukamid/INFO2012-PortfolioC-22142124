@@ -33,7 +33,28 @@ export default function Q4() {
 
       <div className="answer">
         <h3>Your Answer</h3>
-        <p className="todo">TODO: Replace this text with your answer.</p>
+        <p>
+          I would replace the web elements with a <code>FlatList</code>. The list owns the
+          repeated rendering, so I would pass the reviews as <code>data</code>, use the ID in
+          <code>keyExtractor</code>, and put the card markup in <code>renderItem</code>.
+        </p>
+        <pre><code>{`import { FlatList, Text, View } from 'react-native'
+
+export default function ReviewList({ reviews }) {
+  return (
+    <FlatList
+      data={reviews}
+      keyExtractor={review => String(review.id)}
+      renderItem={({ item }) => (
+        <View style={styles.card}>
+          <Text style={styles.title}>{item.title}</Text>
+          <Text>{item.body}</Text>
+          <Text>Rating: {item.rating}/5</Text>
+        </View>
+      )}
+    />
+  )
+}`}</code></pre>
       </div>
     </div>
   )
