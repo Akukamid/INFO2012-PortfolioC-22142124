@@ -94,13 +94,22 @@ app.post('/api/reviews', authenticate, async (req, res, next) => {
   }
 })
 
-// GET /api/reviews/:id — returns a single review by ID
-app.get('/api/reviews/:id', authenticate, async (req, res) => {
-  const review = await prisma.review.findUnique({
-    where: { id: parseInt(req.params.id) },
-  })
-  if (!review) return res.status(404).json({ error: 'Not found' })
-  res.json(review) // ← No ownership check!
+// Authentication alone left the detail route open to every signed-in account.
+// A review author's details could be returned to someone else without permission.
+// The owner check below returns 403 before sending another user's review.
+app.get('/api/reviews/:id', authenticate, async (req, res, next) => {
+  const id = Number(req.params.id)
+  if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647) {
+    return res.status(404).json({ error: 'Not found' })
+  }
+  try {
+    const review = await prisma.review.findUnique({ where: { id } })
+    if (!review) return res.status(404).json({ error: 'Not found' })
+    if (review.userId !== req.user.id) return res.status(403).json({ error: 'Forbidden' })
+    res.json(review)
+  } catch (error) {
+    next(error)
+  }
 })
 
 app.listen(3001, () => console.log('Server running on http://localhost:3001'))
