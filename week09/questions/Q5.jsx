@@ -28,7 +28,29 @@ export default function Q5() {
 
       <div className="answer">
         <h3>Your Answer</h3>
-        <p className="todo">TODO: Replace this text with your answer.</p>
+        <p>
+          The component keeps the same props, but the elements and styling come from React
+          Native. There is no CSS class name. The style object is created with
+          <code>StyleSheet.create</code> and passed through the <code>style</code> prop.
+        </p>
+        <pre><code>{`import { StyleSheet, Text, View } from 'react-native'
+
+export default function ReviewCard({ title, body, rating }) {
+  return (
+    <View style={styles.card}>
+      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.body}>{body}</Text>
+      <Text style={styles.rating}>Rating: {rating}/5</Text>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  card: { padding: 16, marginBottom: 12, backgroundColor: '#fff' },
+  title: { fontSize: 18, fontWeight: '600' },
+  body: { marginTop: 8 },
+  rating: { marginTop: 8, color: '#666' },
+})`}</code></pre>
       </div>
     </div>
   )
